@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dla Ciebie</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e6dcc8;
+      font-family: 'Caveat', cursive;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ========== KOPERTA ========== */
+    .envelope {
+      position: relative;
+      width: 280px;
+      height: 155px;
+      cursor: pointer;
+      z-index: 10;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope:active {
+      transform: scale(0.98);
+    }
+
+    .envelope.opened {
+      pointer-events: none;
+    }
+
+    .env-back {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, #d2b48c, #c4a574);
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+      z-index: 1;
+    }
+
+    .env-front {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 95px;
+      background: linear-gradient(to bottom, #d9bd92, #cba87a);
+      border-radius: 0 0 8px 8px;
+      z-index: 3;
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 78px;
+      background: linear-gradient(to bottom, #c9a87c, #b8956a);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12));
+    }
+
+    .envelope.opened .env-flap {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+
+    /* Pieczęć */
+    .seal {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 30px;
+      background: #9c4d3f;
+      border-radius: 50%;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      transition: opacity 0.3s ease;
+    }
+
+    .envelope.opened .seal {
+      opacity: 0;
+    }
+
+    /* ===== ZNACZEK POCZTOWY ===== */
+    .stamp {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 42px;
+      height: 50px;
+      background: linear-gradient(135deg, #f5e6c8, #e8d4a8);
+      border: 2px dashed #8b6914;
+      border-radius: 2px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 1px 1px 3px rgba(0,0,0,0.15);
+      transform: rotate(3deg);
+    }
+	
+	.envelope.opened .stamp {
+      opacity: 0;
+    }
+
+    .stamp-value {
+      font-size: 11px;
+      color: #5c4a2a;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    /* ===== ADRESAT ===== */
+    .address {
+      position: absolute;
+      bottom: 28px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      z-index: 4;
+      color: #3d3226;
+      line-height: 1.25;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .envelope.opened .address {
+      opacity: 0;
+    }
+
+    .address-name {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .address-city {
+      font-size: 17px;
+      opacity: 0.85;
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 20px;
+      color: #8b6914;
+      opacity: 0.8;
+      transition: opacity 0.4s;
+      text-align: center;
+    }
+
+    .hint.hide {
+      opacity: 0;
+    }
+
+    /* ========== LIST ========== */
+    .letter {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      width: 260px;
+      background: linear-gradient(165deg, #f7f0e0 0%, #f0e4cc 45%, #e8d9b8 100%);
+      border-radius: 4px;
+      padding: 26px 20px 22px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+      border: 1px solid rgba(180, 150, 100, 0.22);
+      z-index: 2;
+      transform: translate(-50%, 0) scale(0.92);
+      clip-path: inset(45% 0 0 0);
+      opacity: 0;
+      pointer-events: none;
+      transition: none;
+    }
+
+    .letter.pulling {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+      transform: translate(-50%, -150px) scale(0.96);
+      transition: 
+        clip-path 0.7s cubic-bezier(0.25, 0.8, 0.25, 1),
+        transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1),
+        opacity 0.25s ease;
+      z-index: 2;
+    }
+
+    .letter.settled {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+      transform: translate(-50%, -40px) scale(1);
+      z-index: 20;
+      transition: transform 0.45s cubic-bezier(0.34, 1.1, 0.64, 1);
+      pointer-events: auto;
+    }
+
+    .letter::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        transparent,
+        transparent 24px,
+        rgba(160, 130, 80, 0.07) 25px
+      );
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .letter-content {
+      position: relative;
+      z-index: 2;
+      color: #3d3226;
+      line-height: 1.45;
+    }
+
+    .greeting {
+      font-size: 23px;
+      margin-bottom: 11px;
+    }
+
+    .letter-content p {
+      font-size: 19px;
+      margin-bottom: 9px;
+    }
+
+    .dates {
+      margin: 12px 0;
+      padding-left: 10px;
+      border-left: 2px solid rgba(140, 110, 60, 0.35);
+      font-size: 18px;
+    }
+
+    .dates span {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .signature {
+      margin-top: 14px;
+      font-size: 19px;
+      text-align: right;
+    }
+
+    /* ========== BUKIET ========== */
+    .bouquet {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      width: 424px;
+      opacity: 0;
+      transition: all 0.6s cubic-bezier(0.34, 1.2, 0.64, 1) 0.5s;
+      z-index: 12;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .bouquet.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .bouquet img {
+      max-width: 100%;
+      height: auto;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+    }
+
+    .bouquet-placeholder {
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    @media (max-width: 380px) {
+      .envelope { width: 260px; height: 145px; }
+      .letter { width: 240px; padding: 22px 16px 18px; }
+      .greeting { font-size: 21px; }
+      .letter-content p { font-size: 17px; }
+      .dates { font-size: 16px; }
+      .address-name { font-size: 20px; }
+      .address-city { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scene">
+    <div class="envelope" id="envelope" onclick="openLetter()">
+      <div class="env-back"></div>
+
+      <!-- LIST wewnątrz koperty -->
+      <div class="letter" id="letter">
+        <div class="letter-content">
+          <p class="greeting">Hej Kiniuś,</p>
+          <p>Chciałbym Cię zaprosić na randkę.<br>Taką prawdziwą.</p>
+          <div class="dates">
+            <span>12 sierpnia (po Twoim robieniu pazurków)</span>
+            <span>19 sierpnia (jak wrócę)</span>
+			<span>albo każdy inny dzień, który byś chciała</span>
+          </div>
+          <p>Co Ty na to?</p>
+          <p class="signature">~Marcel</p>
+        </div>
+      </div>
+
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">💌</div>
+
+      <!-- Znaczek -->
+      <div class="stamp">
+        <div>📮</div>
+        <div class="stamp-value">3,50</div>
+      </div>
+
+      <!-- Adresat -->
+      <div class="address">
+        <div class="address-name">Pani Kinga Bandyk</div>
+        <div class="address-city">Mysłowice</div>
+      </div>
+    </div>
+
+    <p class="hint" id="hint">kliknij, żeby otworzyć</p>
+
+    <div class="bouquet" id="bouquet">
+      <img src="kwiatter.png" alt="bukiet">
+    </div>
+  </div>
+
+  <script>
+    let opened = false;
+
+    function openLetter() {
+      if (opened) return;
+      opened = true;
+
+      const envelope = document.getElementById('envelope');
+      const letter = document.getElementById('letter');
+      const bouquet = document.getElementById('bouquet');
+      const hint = document.getElementById('hint');
+
+      envelope.classList.add('opened');
+      hint.classList.add('hide');
+
+      setTimeout(() => {
+        letter.classList.add('pulling');
+      }, 200);
+
+      setTimeout(() => {
+        letter.classList.remove('pulling');
+        letter.classList.add('settled');
+        bouquet.classList.add('show');
+      }, 900);
+    }
+  </script>
+</body>
+</html>
